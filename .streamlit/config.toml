@@ -1,0 +1,30 @@
+[theme]
+base = "dark"
+primaryColor = "#B94700"
+backgroundColor = "#0B0D10"
+secondaryBackgroundColor = "#171A1F"
+codeBackgroundColor = "#171A1F"
+textColor = "#F5F5F4"
+linkColor = "#FF9A52"
+borderColor = "#30363D"
+showWidgetBorder = true
+showSidebarBorder = false
+baseRadius = "12px"
+buttonRadius = "10px"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "Montserrat:https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap"
+codeFont = "JetBrains Mono:https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+baseFontSize = 19
+baseFontWeight = 400
+headingFontSizes = ["42px", "32px", "26px", "21px", "19px", "17px"]
+headingFontWeights = [700, 700, 600, 600, 600, 600]
+linkUnderline = false
+orangeColor = "#FF8B3D"
+redColor = "#FF6B4A"
+greenColor = "#54C69A"
+
+[theme.sidebar]
+backgroundColor = "#111318"
+secondaryBackgroundColor = "#191C22"
+codeBackgroundColor = "#191C22"
+borderColor = "#30363D"
