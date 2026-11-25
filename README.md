@@ -1,7 +1,7 @@
 # MOVIEMATCH — Movie Recommendation System
 
 **Course:** Topics in Applications of Computer Science (Mini Projects)  
-**Team:** Add each team member’s full name here; do not include ID numbers.
+**Team:** Yaara Even; Liraz Iluz
 
 ## 1. Introduction
 
