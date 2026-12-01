@@ -29,7 +29,11 @@ The three methods use the same minimum overlap of two movies, the same `n / (n +
 
 ### Other app methods
 
-The app also offers a content-based method that scores genre overlap and a hybrid method that averages normalized ranks from content-based and similar-viewer lists. These two app options were not part of this similarity-measure experiment.
+**Similar films** is content-based. It compares the genres of films the viewer rated with candidate films. High ratings support matching genres, while low ratings reduce their score. The current implementation uses genres, not tags.
+
+**Both methods** combines the similar-films and similar-viewers lists. Each method ranks up to 100 candidates. The app averages each film's relative rank in the two lists, giving the methods equal weight. A film missing from one list receives the last position for that list. Films ranked highly by both methods are favored.
+
+These app options were not compared in the experiment. The experiment focuses on similarity measures inside the similar-viewers method.
 
 ## 3. Experimental Design
 
