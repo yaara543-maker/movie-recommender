@@ -130,6 +130,51 @@ def save_movie_history(movie_id, status, rating=None):
         )
 
 
+def request_rating_removal(movie_id):
+    st.session_state["pending_rating_removal"] = int(movie_id)
+
+
+def cancel_rating_removal():
+    st.session_state.pop("pending_rating_removal", None)
+
+
+def remove_movie_rating(movie_id):
+    movie_id = int(movie_id)
+    initialize_history_database()
+    with sqlite3.connect(HISTORY_DB) as connection:
+        connection.execute("DELETE FROM movie_history WHERE movie_id = ?", (movie_id,))
+
+    st.session_state.setdefault("user_ratings", {}).pop(movie_id, None)
+    st.session_state["movie_selection"] = [
+        selected_id
+        for selected_id in st.session_state.get("movie_selection", [])
+        if selected_id != movie_id
+    ]
+    for key in (
+        f"movie_rating_choice_v6_{movie_id}",
+        f"followup_rating_choice_v5_{movie_id}",
+        f"followup_watched_{movie_id}",
+        f"inline_rating_choice_{movie_id}",
+    ):
+        st.session_state.pop(key, None)
+
+    if st.session_state.get("inline_rating_movie_id") == movie_id:
+        st.session_state.pop("inline_rating_movie_id", None)
+    if st.session_state.get("chosen_recommendation_movie_id") == movie_id:
+        st.session_state.pop("chosen_recommendation_movie_id", None)
+
+    st.session_state.pop("pending_rating_removal", None)
+    st.session_state.pop("rating_to_remove", None)
+    st.session_state.pop("recommendation_signature", None)
+    st.session_state.pop("recommendation_results", None)
+    st.session_state.pop("recommendation_pool", None)
+    st.session_state.pop("recommendation_notice", None)
+    st.session_state["feedback_notice"] = (
+        "Removed this film's rating and saved viewing status. "
+        "It can be recommended again."
+    )
+
+
 def starter_movie_ids(popular_ids, movies):
     groups = [
         (lambda year: year is not None and year > 2018, 5),
@@ -623,6 +668,64 @@ def render_pending_reviews(history, movies):
                 )
 
 
+def render_saved_ratings(history, movies):
+    saved_ratings = [
+        (movie_id, record["rating"])
+        for movie_id, record in history.items()
+        if record["rating"] is not None and movie_id in movies
+    ]
+    saved_ratings.sort(key=lambda item: movie_label(movies[item[0]]).casefold())
+
+    with st.expander(f"Manage saved ratings ({len(saved_ratings)})"):
+        if not saved_ratings:
+            st.caption("You have no saved ratings to remove.")
+            return
+
+        pending_movie_id = st.session_state.get("pending_rating_removal")
+        selected_movie_id = st.selectbox(
+            "Choose a film",
+            options=[movie_id for movie_id, _ in saved_ratings],
+            format_func=lambda movie_id: (
+                f"{movie_label(movies[movie_id])} · "
+                f"{format_rating(dict(saved_ratings)[movie_id])}/5"
+            ),
+            key="rating_to_remove",
+            disabled=pending_movie_id is not None,
+        )
+        st.button(
+            "Remove saved rating",
+            key="request_rating_removal_button",
+            on_click=request_rating_removal,
+            args=(selected_movie_id,),
+            disabled=pending_movie_id is not None,
+        )
+
+        pending_movie_id = st.session_state.get("pending_rating_removal")
+        if pending_movie_id in movies:
+            title = movie_label(movies[pending_movie_id])
+            st.warning(
+                f"Remove your rating and saved viewing status for **{title}**? "
+                "The film may appear in recommendations again."
+            )
+            confirm_col, cancel_col = st.columns(2)
+            with confirm_col:
+                st.button(
+                    "Yes, remove it",
+                    key="confirm_rating_removal_button",
+                    type="primary",
+                    on_click=remove_movie_rating,
+                    args=(pending_movie_id,),
+                    width="stretch",
+                )
+            with cancel_col:
+                st.button(
+                    "Keep rating",
+                    key="cancel_rating_removal_button",
+                    on_click=cancel_rating_removal,
+                    width="stretch",
+                )
+
+
 def render_app():
     st.set_page_config(page_title="MOVIEMATCH", page_icon="🎬", layout="wide")
     st.markdown(
@@ -853,6 +956,7 @@ def render_app():
     recommendation_notice = st.session_state.pop("recommendation_notice", None)
     if recommendation_notice:
         st.info(recommendation_notice)
+    render_saved_ratings(history, movies)
     render_pending_reviews(history, movies)
 
     if len(active_ratings) < MIN_RATINGS:

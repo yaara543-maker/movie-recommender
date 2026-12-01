@@ -1,0 +1,13 @@
+MovieLens 32M user-similarity comparison
+Target users sampled from the full dataset: 200
+Dataset users held out from the neighbor pool: 200
+Random seed: 42
+Per-user split: 80% profile ratings and 20% held-out ratings
+Relevant held-out rating threshold: 4/5
+Recommendation list length: 3
+Users with at least one relevant held-out rating: 199
+Neighbor limit: 50
+Minimum shared films: 2
+Shared-evidence shrinkage: n / (n + 5)
+The target users and all their ratings are excluded from the reference ratings and movie averages.
+Methods: current centered-cosine Pearson implementation with its RMSE fallback, raw cosine, and MSD.
