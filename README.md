@@ -38,43 +38,43 @@ These app options were not compared in the experiment. The experiment focuses on
 ## 3. Experimental Design
 
 - **Dataset:** MovieLens 32M, using the prepared full ratings database.
-- **Evaluation users:** 200 real users sampled reproducibly from the full dataset with random seed 42. The target users and all their ratings were excluded from the neighbor pool and movie averages.
+- **Evaluation users:** 1,000 real users sampled reproducibly from the full dataset with random seed 42. The target users and all their ratings were excluded from the neighbor pool and movie averages.
 - **Profile and test split:** For each target user, ratings were shuffled with the fixed seed. 80% were used as the known profile and 20% were held out for evaluation.
 - **Relevant movies:** A held-out rating of 4.0 or higher counted as a relevant recommendation.
 - **Recommendation list:** Each method ranked candidates and returned its top three movies.
-- **Metrics:** NDCG@3 measured whether held-out liked movies appeared near the top. Precision@3 measured the share of the three recommendations that had a held-out rating of at least 4.0. We report user-level 95% bootstrap confidence intervals with 2,000 resamples. Paired differences in NDCG@3 compare each alternative against the current app method.
+- **Metrics:** NDCG@3 measures whether held-out liked movies appear in the three recommendations, giving more credit when they appear higher. Precision@3 measures what share of the three recommendations had a held-out rating of at least 4.0. A higher score is better. We report user-level 95% bootstrap confidence intervals with 2,000 resamples. Paired differences in NDCG@3 compare each alternative against the current app method.
 - **Shared settings:** Minimum overlap 2, neighbor limit 50, and shrinkage `n / (n + 5)` for every method.
 
 This is an offline evaluation. It tests whether recommendations recover ratings that were hidden from the system. A movie without a held-out rating is unknown, not necessarily disliked.
 
 ## 4. Results
 
-The experiment evaluated 200 users. 199 had at least one relevant held-out rating for NDCG@3. Higher values are better.
+The experiment evaluated 1,000 users. 989 had at least one relevant held-out rating for NDCG@3. Higher values are better. A relevant film is one the user rated at least 4/5 in the held-out ratings.
 
 | Similarity method | Mean NDCG@3 | 95% interval | Mean Precision@3 | 95% interval |
 |---|---:|---:|---:|---:|
-| Pearson with RMSE fallback, current app | 0.039836 | 0.023020–0.059319 | 0.033333 | 0.018333–0.051667 |
-| Raw cosine | **0.056400** | 0.034250–0.082957 | **0.046667** | 0.030000–0.066667 |
-| MSD | 0.012970 | 0.003537–0.024761 | 0.010000 | 0.003333–0.018333 |
+| Pearson with RMSE fallback, current app | 0.068454 | 0.057050–0.080557 | 0.057667 | 0.048000–0.068000 |
+| Raw cosine | **0.077024** | 0.066218–0.088861 | **0.063667** | 0.054000–0.074000 |
+| MSD | 0.023265 | 0.017083–0.029970 | 0.018667 | 0.013667–0.024333 |
 
 Paired NDCG@3 differences against the current app method:
 
 | Comparison | Mean difference | 95% interval | Interpretation |
 |---|---:|---:|---|
-| Raw cosine minus current app method | +0.016563 | −0.001488–+0.036355 | The interval includes zero, so this sample does not establish a clear advantage for raw cosine. |
-| MSD minus current app method | −0.026866 | −0.042559–−0.013335 | MSD scored lower in this sample. |
+| Raw cosine minus current app method | +0.008571 | −0.001296–+0.018733 | The interval includes zero, so this sample does not establish a clear advantage for raw cosine. |
+| MSD minus current app method | −0.045189 | −0.056033–−0.035059 | MSD scored lower in this sample. |
 
-Raw cosine had the highest average score, but its paired confidence interval includes zero. Therefore, the experiment does not show a clear winner between raw cosine and the current Pearson-based method. MSD scored lower. The detailed per-user scores and experiment settings are saved under `results/`.
+Raw cosine had the highest average scores, but its paired NDCG@3 difference interval includes zero. This means the sample does not let us rule out that there is no real difference between raw cosine and the current Pearson-based method. It does not prove that the methods are equal. MSD scored lower in this sample. The detailed per-user scores and experiment settings are saved under `results/`.
 
 ## 5. Conclusions
 
-On this 200-user sample, raw cosine had the highest point estimate, while the difference from the current app method was not clear within the paired confidence interval. MSD performed worse. The result does not justify claiming that Pearson is the most accurate method, nor does it show that raw cosine is definitively better.
+On this 1,000-user sample, raw cosine had the highest point estimates, while its paired NDCG@3 difference from the current app method remained inconclusive. MSD performed worse. The result does not justify claiming that Pearson is the most accurate method, nor does it show that raw cosine is definitively better.
 
 The app currently keeps its Pearson-based method because centering reduces the effect of users who tend to give consistently high or low ratings. This is a design choice supported by interpretability, not a demonstrated accuracy victory. A larger evaluation sample could clarify the small difference between Pearson and raw cosine. The conclusion applies to this dataset, split, and metric. It is not a universal ranking of similarity methods.
 
 ### Limitations
 
-The experiment used 200 target users rather than all 200,948 users. The per-user split was random, not chronological. MovieLens contains ratings users chose to submit, so an unobserved movie cannot be assumed to be disliked. The evaluation compares similarity measures within User-kNN. It does not compare User-kNN with item-based collaborative filtering or matrix factorization.
+The experiment used 1,000 target users rather than all 200,948 users. The per-user split was random, not chronological. MovieLens contains ratings users chose to submit, so an unobserved movie cannot be assumed to be disliked. The evaluation compares similarity measures within User-kNN. It does not compare User-kNN with item-based collaborative filtering or matrix factorization.
 
 ## References
 
@@ -99,7 +99,7 @@ The first command activates the project's virtual environment. The second starts
 To reproduce the experiment:
 
 ~~~powershell
-python evaluate_similarity.py --users 200 --seed 42
+python evaluate_similarity.py --users 1000 --seed 42
 ~~~
 
-This command evaluates 200 users and writes the summary, per-user results, paired comparisons, and setup details to `results/`.
+This command evaluates 1,000 users and writes the summary, per-user results, paired comparisons, and setup details to `results/`.
