@@ -241,7 +241,15 @@ def run_experiment(user_count, seed, output_dir):
             "Prepare the official MovieLens 32M data first."
         )
 
+    requested_output_dir = output_dir
+    suffix = 2
+    while output_dir.exists() and any(output_dir.iterdir()):
+        output_dir = requested_output_dir.with_name(
+            f"{requested_output_dir.name}_{suffix}"
+        )
+        suffix += 1
     output_dir.mkdir(parents=True, exist_ok=True)
+    print(f"Saving this experiment to {output_dir}")
     connection = sqlite3.connect(DATABASE)
     try:
         profiles, excluded_totals = load_profiles(connection, user_count, seed)

@@ -1,105 +1,173 @@
-# MOVIEMATCH Research Project
+![MOVIEMATCH](assets/moviematch-logo.svg)
+## מחקר השוואתי של מדדי דמיון בהמלצות סרטים
 
-**Course:** Topics in Applications of Computer Science (Mini Projects)  
-**Team:** Yaara Even and Liraz Iluz
+**קורס:** נושאים ביישומים של מדעי המחשב, מיני פרויקטים
 
-## 1. Introduction
+**מגישות:** לירז אילוז ויערה אבן
 
-MOVIEMATCH is a movie recommendation prototype built with Python and Streamlit. The research part of the project asks which similarity measure works best inside a user-based collaborative-filtering recommender. The system already offers content-based recommendations and a hybrid ranking as additional app options, but the experiment below focuses on the similar-viewers method because that was the research question raised by the instructor.
+**מרצה:** פרופ׳ משה זיפר
 
-The experiment uses MovieLens 32M, a fixed dataset of 32,000,204 ratings by 200,948 users for 87,585 movies. The ratings were collected through October 12, 2023. This is a stable research dataset, not a live feed. [Official dataset page](https://grouplens.org/datasets/movielens/32m/) · [Official dataset README](https://files.grouplens.org/datasets/movielens/ml-32m-README.html)
+## 1. מבוא
+מערכות המלצה מסייעות לבחור פריטים מתוך קטלוג גדול. בפרויקט MOVIEMATCH המשתמשת מדרגת סרטים ומקבלת עד שלוש המלצות. האפליקציה כוללת התאמה לפי ז׳אנרים, התאמה לפי משתמשים דומים, ואפשרות לשלב בין השיטות.
+המחקר מתמקד בשיטת המשתמשים הדומים. שאלת המחקר היא איזה מדד דמיון בין משתמשים נותן את רשימת שלושת הסרטים הטובה ביותר במסגרת אלגוריתם User-kNN. השיטות שהושוו הן Pearson עם כלל הגיבוי של האפליקציה, קוסינוס רגיל, ו־MSD.
+הניסוי משתמש ב־MovieLens 32M של GroupLens Research. המאגר כולל 32,000,204 דירוגים של 200,948 משתמשים עבור 87,585 סרטים. הנתונים נאספו עד 12 באוקטובר 2023. זהו מאגר מחקר קבוע ולא זרם דירוגים שמתעדכן בזמן אמת. [עמוד המאגר הרשמי](https://grouplens.org/datasets/movielens/32m/) · [המדריך הרשמי](https://files.grouplens.org/datasets/movielens/ml-32m-README.html)
 
-## 2. Algorithms and Methods
+## 2. אלגוריתמים ושיטות
+### שלוש שיטות ההמלצה באפליקציה
+ב־MOVIEMATCH אפשר לבחור בין שלוש אפשרויות:
+1. **סרטים דומים:** שיטה מבוססת תוכן. היא משווה את הז׳אנרים של סרטים שהמשתמשת דירגה לסרטים אחרים. דירוגים גבוהים מגדילים את התרומה של ז׳אנר, ודירוגים נמוכים מפחיתים אותה. המימוש נותן קנס לז׳אנרים של סרטים שהמשתמשת לא אהבה. לצורך ההשוואה הוא משתמש בז׳אנרים, ולא בתגיות.
+2. **משתמשים דומים:** שיטה של סינון שיתופי. היא מחפשת משתמשים אחרים שדירגו חלק מאותם סרטים, ומשווה את דפוסי הדירוג שלהם. אחר כך היא משתמשת בדירוגי המשתמשים הדומים כדי להעריך סרטים שהמשתמשת עדיין לא דירגה.
+3. **שתי השיטות יחד:** האפליקציה מבקשת מכל שיטה לדרג עד 100 סרטים, ואז משלבת את המיקום של כל סרט בשתי הרשימות. היא נותנת משקל שווה למיקום היחסי בכל שיטה. סרטים שמופיעים גבוה בשתיהן מקבלים עדיפות. אם סרט מופיע רק ברשימה אחת, מיקומו בשיטה החסרה נחשב לאחרון.
+הניסוי בפרויקט בדק רק את מדדי הדמיון בתוך האפשרות ״משתמשים דומים״. הוא לא השווה בין שלוש אפשרויות האפליקציה ולא בדק את השיטה המשולבת.
 
-### User-based collaborative filtering
+### סינון שיתופי מבוסס משתמשים
+האלגוריתם שהאפליקציה משתמשת בו נקרא User-based k-nearest-neighbors collaborative filtering, או User-kNN. הוא מאתר משתמשים שדירגו לפחות שני סרטים משותפים למשתמשת, משווה את דפוסי הדירוג שלהם, ומשתמש בעד 50 המשתמשים הדומים ביותר כדי להעריך סרטים שהמשתמשת עדיין לא דירגה.
+במימוש הנוכחי מפחיתים מכל משתמש את ממוצע הדירוגים שלו על הסרטים המשותפים, ואז מחשבים קוסינוס. קוסינוס על דירוגים שמורכזו כך שקול למתאם פירסון. הדמיון מותאם לפי מספר הסרטים המשותפים באמצעות `n / (n + 5)`. אם הקוסינוס שווה לאפס, הקוד מפעיל כלל גיבוי ייחודי למימוש, `1 / (1 + RMSE)`, המבוסס על ההפרש בין הדירוגים המקוריים. לכן השיטה שנבדקה נקראת Pearson עם כלל גיבוי של RMSE, ולא Pearson טהור.
 
-The app uses user-based k-nearest-neighbors collaborative filtering, or User-kNN. It finds other users who rated at least two of the same movies, compares their rating patterns, and uses the closest users to estimate ratings for movies the target user has not rated. The current implementation centers each user's ratings by subtracting their mean, then computes cosine similarity. Cosine on these centered ratings is equivalent to Pearson correlation. It reduces similarity when only a few movies overlap using `n / (n + 5)`, then keeps up to 50 positive-similarity neighbors.
+### מדדי הדמיון בניסוי
+- **Pearson עם גיבוי RMSE:** המימוש הקיים באפליקציה. הוא משווה דפוסי דירוג לאחר התחשבות בכך שמשתמשות מסוימות נוטות לתת ציונים גבוהים או נמוכים יותר.
+- **קוסינוס רגיל:** משווה את הדירוגים המקוריים, ללא חיסור ממוצע המשתמשת.
+- **MSD:** מחשב ממוצע ריבועי של הפרשי הדירוגים המשותפים וממיר אותו לדמיון לפי `1 / (1 + MSD)`.
+בכל שלוש השיטות נשמרו אותן הגדרות: לפחות שני סרטים משותפים, עד 50 שכנות, גורם ההפחתה `n / (n + 5)` ואותה נוסחת חיזוי. כך המדד הוא ההבדל המרכזי בין הגרסאות. מדדי Pearson, קוסינוס ו־MSD מתועדים כאפשרויות מוכרות למערכות סינון שיתופי. [תיעוד מדדי הדמיון של Surprise](https://surprise.readthedocs.io/en/stable/similarities.html)
 
-If the centered cosine is zero, the current app applies a project-specific fallback based on the root mean squared difference, `1 / (1 + RMSE)`. The candidate estimate starts from the movie's average rating in the reference data and adds a similarity-weighted adjustment based on neighbors' ratings. This is a neighborhood method, not a neural network.
+### איך האפליקציה עובדת - שלב אחר שלב
+1. בפתיחה נטענים נתוני הסרטים ונתוני הדירוגים ממאגר MovieLens. הדירוגים האישיים השמורים במחשב נטענים בנפרד.
+2. מוצגים עשרה סרטים לדירוג ראשוני לפי טווחי שנים. אפשר לחפש לפי שם או שנה ולבחור סרטים נוספים.
+3. המשתמשת בוחרת ציון לכל סרט ושומרת את הדירוגים. סרט שלא דורג מתחיל ב־3 מתוך 5.
+4. המשתמשת בוחרת טווח שנים ושיטת המלצה. האפליקציה מדרגת סרטים מועמדים לפי השיטה שנבחרה ומציגה עד שלוש המלצות עם הסבר.
+5. אפשר לבקש סרט אחר, לסמן סרט שכבר נצפה ולדרג אותו, או לבחור סרט לצפייה. בחירה נשמרת ומופיעה בהמשך כתזכורת לדירוג לאחר הצפייה.
+6. במסך ניהול הדירוגים אפשר למחוק דירוגים שמורים. הסרטים שנמחקו יכולים להופיע שוב בהמלצות.
 
-### Similarity measures compared
+## 3. אפיון הניסוי
+### מטרת ההשוואה
+השאלה היא איזה מדד דמיון בין משתמשים נותן המלצות טובות יותר במסגרת User-kNN. השווינו Pearson עם גיבוי RMSE, קוסינוס רגיל ו־MSD. בכל ריצה שלוש השיטות נבדקו על אותם משתמשים ובאותה חלוקה לדירוגי פרופיל ובדיקה.
 
-The experiment keeps the User-kNN prediction procedure fixed and compares three ways to measure similarity:
+### מהלך הניסוי
+1. בחרנו משתמשים מתוך MovieLens 32M באקראי. בוצעה ריצה אחת של 1,000 משתמשים ושלוש ריצות של 5,000 משתמשים. המספר seed קובע את הבחירה האקראית ומאפשר לשחזר אותה.
+2. לכל משתמש חולקו הדירוגים ל־80 אחוז לפרופיל ידוע ו־20 אחוז לבדיקה. דירוגי הבדיקה הוסתרו מהשיטות. משתמשי הבדיקה הוצאו גם ממאגר השכנים ומממוצעי הסרטים.
+3. כל שיטה חישבה דמיון בין פרופיל המשתמש לשכנים ודירגה סרטים שטרם דורגו בפרופיל. נשמרו עד שלוש המלצות לכל שיטה.
+4. השווינו את ההמלצות לדירוגים שהוסתרו. סרט עם דירוג בדיקה של 4 ומעלה נחשב רלוונטי.
+5. חישבנו לכל משתמש NDCG@3 ו־Precision@3 וסיכמנו את הממוצעים. ב־NDCG@3 המלצה רלוונטית בתחילת הרשימה מקבלת יותר משקל. הציון מושווה לסידור הטוב ביותר האפשרי. משתמש ללא דירוג בדיקה רלוונטי אינו נכלל בממוצע NDCG.
+6. ב־Precision@3 מחלקים את מספר ההמלצות הרלוונטיות בשלוש. למשל, שתי המלצות רלוונטיות מתוך שלוש נותנות 2/3.
+7. חישבנו גם את ההפרש ב־NDCG בין השיטות עבור אותם משתמשים. רווחי הסמך חושבו באמצעות 2,000 דגימות חוזרות של תוצאות המשתמשים.
+זהו ניסוי לא מקוון. סרט שלא קיבל דירוג בדיקה אינו בהכרח סרט שהמשתמש לא אהב. קבוצות המשתמשים בריצות השונות עשויות לחפוף.
 
-- **Pearson with the app's RMSE fallback.** This is the current app method. It compares rating patterns after adjusting for each user's average rating.
-- **Raw cosine.** It computes cosine similarity directly from the original ratings, without subtracting each user's average.
-- **MSD similarity.** It measures the average squared difference between ratings on shared movies and converts it to similarity with `1 / (1 + MSD)`.
+## 4. תוצאות
+### גרפים של התוצאות:
+![ממוצע NDCG לפי שיטה וריצה](assets/ndcg-means.svg)
 
-The three methods use the same minimum overlap of two movies, the same `n / (n + 5)` shrinkage, the same limit of 50 neighbors, and the same rating-estimation formula. These measures are established options for collaborative filtering. Pearson is a mean-centered cosine measure. [Surprise similarity documentation](https://surprise.readthedocs.io/en/stable/similarities.html)
+כל שורה מציגה ריצה. אורך העמודה מציין את ממוצע NDCG@3. כתום מציין קוסינוס רגיל.
+בכל ארבע הריצות קוסינוס רגיל קיבל ממוצע NDCG@3 גבוה יותר מ־Pearson.
+![ממוצע Precision לפי שיטה וריצה](assets/precision-means.svg)
 
-### Other app methods
+הגרף מציג את שיעור ההמלצות הרלוונטיות הממוצע מתוך שלוש המלצות.
 
-**Similar films** is content-based. It compares the genres of films the viewer rated with candidate films. High ratings support matching genres, while low ratings reduce their score. The current implementation uses genres, not tags.
-
-**Both methods** combines the similar-films and similar-viewers lists. Each method ranks up to 100 candidates. The app averages each film's relative rank in the two lists, giving the methods equal weight. A film missing from one list receives the last position for that list. Films ranked highly by both methods are favored.
-
-These app options were not compared in the experiment. The experiment focuses on similarity measures inside the similar-viewers method.
-
-## 3. Experimental Design
-
-- **Dataset:** MovieLens 32M, using the prepared full ratings database.
-- **Evaluation users:** 1,000 real users sampled reproducibly from the full dataset with random seed 42. The target users and all their ratings were excluded from the neighbor pool and movie averages.
-- **Profile and test split:** For each target user, ratings were shuffled with the fixed seed. 80% were used as the known profile and 20% were held out for evaluation.
-- **Relevant movies:** A held-out rating of 4.0 or higher counted as a relevant recommendation.
-- **Recommendation list:** Each method ranked candidates and returned its top three movies.
-- **Metrics:** NDCG@3 measures whether held-out liked movies appear in the three recommendations, giving more credit when they appear higher. Precision@3 measures what share of the three recommendations had a held-out rating of at least 4.0. A higher score is better. We report user-level 95% bootstrap confidence intervals with 2,000 resamples. Paired differences in NDCG@3 compare each alternative against the current app method.
-- **Shared settings:** Minimum overlap 2, neighbor limit 50, and shrinkage `n / (n + 5)` for every method.
-
-This is an offline evaluation. It tests whether recommendations recover ratings that were hidden from the system. A movie without a held-out rating is unknown, not necessarily disliked.
-
-## 4. Results
-
-The experiment evaluated 1,000 users. 989 had at least one relevant held-out rating for NDCG@3. Higher values are better. A relevant film is one the user rated at least 4/5 in the held-out ratings.
-
-| Similarity method | Mean NDCG@3 | 95% interval | Mean Precision@3 | 95% interval |
+### ממוצע NDCG@3
+| שיטה | 1,000, seed 42 | 5,000, seed 101 | 5,000, seed 202 | 5,000, seed 303 |
 |---|---:|---:|---:|---:|
-| Pearson with RMSE fallback, current app | 0.068454 | 0.057050–0.080557 | 0.057667 | 0.048000–0.068000 |
-| Raw cosine | **0.077024** | 0.066218–0.088861 | **0.063667** | 0.054000–0.074000 |
-| MSD | 0.023265 | 0.017083–0.029970 | 0.018667 | 0.013667–0.024333 |
+| Pearson עם גיבוי RMSE | 0.068454 | 0.062394 | 0.066585 | 0.066762 |
+| קוסינוס רגיל | **0.077024** | **0.072035** | **0.076871** | **0.073787** |
+| MSD | 0.023265 | 0.022085 | 0.024533 | 0.023510 |
 
-Paired NDCG@3 differences against the current app method:
+### ממוצע Precision@3
+| שיטה | 1,000, seed 42 | 5,000, seed 101 | 5,000, seed 202 | 5,000, seed 303 |
+|---|---:|---:|---:|---:|
+| Pearson עם גיבוי RMSE | 0.057667 | 0.053733 | 0.056467 | 0.056000 |
+| קוסינוס רגיל | **0.063667** | **0.058467** | **0.062400** | **0.059200** |
+| MSD | 0.018667 | 0.017800 | 0.020133 | 0.018933 |
 
-| Comparison | Mean difference | 95% interval | Interpretation |
-|---|---:|---:|---|
-| Raw cosine minus current app method | +0.008571 | −0.001296–+0.018733 | The interval includes zero, so this sample does not establish a clear advantage for raw cosine. |
-| MSD minus current app method | −0.045189 | −0.056033–−0.035059 | MSD scored lower in this sample. |
+הפרש NDCG@3 בזוגות מול Pearson (רווח סמך 95 אחוז בסוגריים):
 
-Raw cosine had the highest average scores, but its paired NDCG@3 difference interval includes zero. This means the sample does not let us rule out that there is no real difference between raw cosine and the current Pearson-based method. It does not prove that the methods are equal. MSD scored lower in this sample. The detailed per-user scores and experiment settings are saved under `results/`.
+| השוואה | 1,000, seed 42 | 5,000, seed 101 | 5,000, seed 202 | 5,000, seed 303 |
+|---|---:|---:|---:|---:|
+| קוסינוס פחות Pearson | +0.008571 (−0.001296 עד +0.018733) | +0.009641 (+0.004917 עד +0.014065) | +0.010286 (+0.005552 עד +0.014818) | +0.007024 (+0.002664 עד +0.011597) |
+| MSD פחות Pearson | −0.045189 (−0.056033 עד −0.035059) | −0.040309 (−0.044581 עד −0.036052) | −0.042052 (−0.046364 עד −0.037551) | −0.043253 (−0.047932 עד −0.038759) |
 
-## 5. Conclusions
+קוסינוס רגיל קיבל ממוצע גבוה מ־Pearson בכל ארבע הריצות. בשלוש ריצות ה־5,000 רווחי הסמך של ההפרש לטובת קוסינוס נמצאים מעל אפס. בריצת 1,000 המשתמשים רווח הסמך כולל אפס. MSD קיבל ממוצע נמוך מ־Pearson בכל הריצות.
 
-On this 1,000-user sample, raw cosine had the highest point estimates, while its paired NDCG@3 difference from the current app method remained inconclusive. MSD performed worse. The result does not justify claiming that Pearson is the most accurate method, nor does it show that raw cosine is definitively better.
+## 5. מסקנות
+1. קוסינוס רגיל קיבל את ממוצעי NDCG@3 ו־Precision@3 הגבוהים ביותר בכל ארבע הריצות.
+2. Pearson עם גיבוי RMSE היה במקום השני בממוצע. MSD קיבל את הממוצעים הנמוכים ביותר.
+3. בשלוש ריצות ה־5,000 רווחי הסמך של ההפרש בין קוסינוס ל־Pearson היו מעל אפס. בריצת 1,000 המשתמשים רווח הסמך כלל אפס.
+4. התוצאות תומכות בקוסינוס רגיל במסגרת MovieLens 32M והגדרות User-kNN שנבדקו. המסקנה מוגבלת לניסוי הזה.
+5. השארנו באפליקציה את Pearson עם גיבוי RMSE כדי לשמור על מימוש הבסיס ששימש להשוואה. הניסוי בדק את מדדי הדמיון בנפרד מקוד האפליקציה. החלפת המדד באפליקציה הייתה דורשת גם בדיקת שילוב של המימוש החדש במערכת.
 
-The app currently keeps its Pearson-based method because centering reduces the effect of users who tend to give consistently high or low ratings. This is a design choice supported by interpretability, not a demonstrated accuracy victory. A larger evaluation sample could clarify the small difference between Pearson and raw cosine. The conclusion applies to this dataset, split, and metric. It is not a universal ranking of similarity methods.
+### מגבלות
+1. קבוצות ה־5,000 עשויות לחפוף, ולכן אין לתארן כ־15,000 משתמשים שונים.
+2. החלוקה לאימון ובדיקה הייתה אקראית ולא כרונולוגית.
+3. היעדר דירוג אינו מעיד בהכרח על חוסר אהבה.
+4. הניסוי השווה מדדי דמיון בתוך User-kNN.
 
-### Limitations
-
-The experiment used 1,000 target users rather than all 200,948 users. The per-user split was random, not chronological. MovieLens contains ratings users chose to submit, so an unobserved movie cannot be assumed to be disliked. The evaluation compares similarity measures within User-kNN. It does not compare User-kNN with item-based collaborative filtering or matrix factorization.
-
-## References
-
+## מקורות
 1. GroupLens Research. [MovieLens 32M Dataset](https://grouplens.org/datasets/movielens/32m/).
 2. GroupLens Research. [MovieLens 32M README](https://files.grouplens.org/datasets/movielens/ml-32m-README.html).
 3. Surprise. [Similarity measures for collaborative filtering](https://surprise.readthedocs.io/en/stable/similarities.html).
 4. Breese, J. S., Heckerman, D., and Kadie, C. (1998). [Empirical Analysis of Predictive Algorithms for Collaborative Filtering](https://www.microsoft.com/en-us/research/publication/empirical-analysis-of-predictive-algorithms-for-collaborative-filtering/).
 
-## Reproducing the project
+## 6. הצגת האפליקציה
+### סרטון 1 - דירוג וקבלת המלצות
+בפתיחת האפליקציה מוצגים עשרה סרטים לדירוג ראשוני. לסרטים שטרם דורגו מוצג ציון ברירת מחדל 3 מתוך 5. בסרטון אנחנו משנות את הציונים ושומרות את הדירוגים.
+לאחר השמירה אנחנו בוחרות טווח שנות יציאה ושיטת המלצה. אפשר לבחור סרטים דומים, משתמשים דומים או את שתי השיטות יחד. האפליקציה מציגה שלוש המלצות עם הסבר לכל סרט.
+ליד כל המלצה מופיעות שלוש אפשרויות
+1. **Already seen (כבר ראיתי)** – מסמנים שהסרט נצפה. נפתח דירוג מתחת לסרט, והציון שנבחר נשמר ומשמש לעדכון ההמלצות.
+2. **Show me another (רוצה המלצה אחרת)** – מדלגים על הסרט ומוצגת המלצה חלופית אם יש כזו. הדילוג אינו נחשב לציון נמוך.
+3. **I chose this film (בחרתי את הסרט)** – הבחירה נשמרת. לאחר הצפייה אפשר לסמן שהסרט נצפה ולדרג אותו בביקור הבא.
+**קישור לסרטון 1:** [לצפייה בסרטון 1](https://drive.google.com/file/d/1vEFd05XFsnkXhf6D8bfTq5kBBh-bhPc-/view?usp=sharing)
 
-The full data archive and generated SQLite database are excluded from GitHub to keep the repository small. Download `ml-32m.zip` from the official MovieLens 32M page, place it in `data/`, then run `download_data.py` and `prepare_full_data.py` once. The archive's license permits redistribution under its conditions. The project does not upload the large data files to GitHub.
+### סרטון 2 - חיפוש וניהול דירוגים
+בסרטון אנחנו מראות שהדירוגים ששמרנו נשארים במערכת. במסך ניהול הדירוגים אפשר לבחור דירוג של סרט מסוים ולמחוק אותו. אם בוחרים שוב את הסרט לאחר המחיקה, דירוג ברירת המחדל שלו הוא 3.
+אנחנו גם מחפשות סרטים לפי שם או שנת יציאה ובוחרות אילו סרטים להוסיף לדירוג. כך אפשר לבחור קבוצה מסוימת של סרטים, לתת להם ציונים ולשמור אותם. לאחר השמירה רשימת הדירוגים מתעדכנת.
+**קישור לסרטון 2:** [לצפייה בסרטון 2](https://drive.google.com/file/d/1kYg5V86aJvRjyWBYL7DK6gxBb9G4lm_E/view?usp=sharing)
 
-To run the app from the project folder in PowerShell:
+### סרטון 3 - חזרה לסרטים שנבחרו
+בסרטונים הראשון והשני בחרנו שני סרטים לצפייה. בסרטון השלישי אנחנו נכנסות שוב לאפליקציה ורואות שהיא זוכרת את הסרטים שבחרנו. לאחר הצפייה אפשר לסמן שצפינו בכל סרט ולתת לו דירוג. הדירוג נשמר ומשמש להמלצות הבאות.
+**קישור לסרטון 3:** [לצפייה בסרטון 3](https://drive.google.com/file/d/1ETjrkBThpok_nffCs5JQv_L9fH3p3qiD/view?usp=sharing)
 
-~~~powershell
+## 7. תיאור הקבצים
+1. **app.py** — הקובץ הראשי של האפליקציה. בונה את מסכי Streamlit ומפעיל את שיטות ההמלצה. הפונקציות content_recommendations, collaborative_recommendations ו־combined_recommendations מחשבות המלצות לפי סרטים, משתמשים ושילוב השיטות.
+2. **render_app** בתוך app.py — מציגה את הבחירה, הדירוגים וההמלצות. הפונקציות render_saved_ratings ו־render_pending_reviews מציגות ניהול דירוגים ותזכורות לסרטים שנבחרו.
+3. **פונקציות השמירה בתוך app.py** — save_movie_history שומרת בחירות ודירוגים במחשב. remove_movie_rating מוחקת דירוג שמור. load_movie_history טוענת את ההיסטוריה.
+4. **download_data.py** — מוריד ומחלץ את מאגר MovieLens הרשמי, או משתמש בקובץ ZIP שכבר נמצא בתיקיית data.
+5. **prepare_full_data.py** — מכין מסד SQLite מאונדקס מתוך הדירוגים המלאים, כדי שאפשר יהיה לחפש בהם ביעילות.
+6. **prepare_data.py** — סקריפט מהשלב הראשוני שמכין מדגם של 5,000 משתמשים. האפליקציה והניסוי הנוכחיים משתמשים במסד המלא.
+7. **evaluate_similarity.py** — מריץ את ההשוואה. load_profiles מחלקת דירוגים, calculate_neighbors מחשבת דמיון, recommend בונה המלצות ו־evaluate_top_three מחשבת את מדדי הבדיקה. התוצאות נשמרות בתיקיית הפלט.
+8. **plot_results.py** — קורא את קובצי הסיכום וההפרשים השמורים ויוצר מהם את גרפי ה־SVG. אינו מריץ ניסוי חדש.
+9. **assets/** — מכילה את לוגו MOVIEMATCH ואת הגרפים שמוצגים בדוח.
+10. **results/** — מכילה סיכומי ריצות, תוצאות לכל משתמש, הפרשים והגדרות ניסוי. תיקיות run_5000_seed101, run_5000_seed202 ו־run_5000_seed303 שומרות את ריצות ה־5,000.
+11. **.streamlit/config.toml** — מגדיר את ערכת הצבעים והגופנים של האפליקציה.
+12. **requirements.txt** — רשימת חבילות Python הנדרשות להפעלה.
+13. **data/** — תיקיית נתוני MovieLens ומסד הנתונים שנוצר מהם. הקבצים הגדולים אינם נכללים במאגר GitHub.
+14. **movie_history.sqlite3** — מסד מקומי של הדירוגים והבחירות האישיים.
+15. **README.md** — הדוח והוראות ההפעלה של הפרויקט.
+16. **.gitignore** — מגדיר אילו קבצים מקומיים לא יתווספו ל־Git.
+
+## 8. הוראות הפעלה ושחזור הניסוי
+
+### הכנה ראשונה ב־Windows
+פתחו את תיקיית הפרויקט ב־VS Code ופתחו בה Terminal מסוג PowerShell. נדרש Python מותקן.
+
+```powershell
+py -m venv .venv
 .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+הפקודה הראשונה יוצרת סביבת Python נפרדת לפרויקט. השנייה מפעילה אותה בחלון הנוכחי. השלישית מתקינה את החבילות הרשומות ב־requirements.txt.
+
+### הכנת הנתונים
+
+```powershell
+python download_data.py
+python prepare_full_data.py
+```
+
+הפקודה הראשונה מורידה ומחלצת את MovieLens 32M. אם הקובץ ml-32m.zip כבר נמצא בתיקיית data, הסקריפט משתמש בו. אפשר גם להוריד אותו מ[העמוד הרשמי](https://grouplens.org/datasets/movielens/). הפקודה השנייה בונה מסד SQLite לחיפוש בדירוגים. ההכנה הראשונית דורשת מקום בדיסק ועלולה להימשך כמה דקות.
+
+### הפעלת האפליקציה
+
+```powershell
 python -m streamlit run app.py
-~~~
+```
 
-The first command activates the project's virtual environment. The second starts the local Streamlit app. Keep the terminal open while using the site.
-
-To reproduce the experiment:
-
-~~~powershell
-python evaluate_similarity.py --users 1000 --seed 42
-~~~
-
-This command evaluates 1,000 users and writes the summary, per-user results, paired comparisons, and setup details to `results/`.
+הפקודה מפעילה את האפליקציה המקומית. פתחו בדפדפן את כתובת Local URL שמופיעה בטרמינל. השאירו את הטרמינל פתוח בזמן השימוש. לחיצה על Ctrl+C בטרמינל עוצרת את האפליקציה.
+בפתיחה הבאה הפעילו את הסביבה באמצעות פקודת ההפעלה של .venv והפעילו שוב את פקודת Streamlit. אין צורך להוריד שוב את המאגר.

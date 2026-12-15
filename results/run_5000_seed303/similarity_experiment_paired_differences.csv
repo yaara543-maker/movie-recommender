@@ -1,0 +1,3 @@
+comparison,paired_users,mean_ndcg_difference,difference_95pct_ci_low,difference_95pct_ci_high
+raw_cosine minus pearson_with_fallback,4931,0.007024,0.002664,0.011597
+msd minus pearson_with_fallback,4931,-0.043253,-0.047932,-0.038759

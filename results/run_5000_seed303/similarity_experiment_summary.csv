@@ -1,0 +1,4 @@
+method,target_users,users_with_relevant_test_ratings,mean_ndcg_at_3,ndcg_95pct_ci_low,ndcg_95pct_ci_high,mean_precision_at_3,precision_95pct_ci_low,precision_95pct_ci_high
+pearson_with_fallback,5000,4931,0.066762,0.062085,0.071748,0.056000,0.051867,0.060333
+raw_cosine,5000,4931,0.073787,0.068790,0.079010,0.059200,0.055267,0.063467
+msd,5000,4931,0.023510,0.020601,0.026604,0.018933,0.016667,0.021133

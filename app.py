@@ -130,49 +130,74 @@ def save_movie_history(movie_id, status, rating=None):
         )
 
 
-def request_rating_removal(movie_id):
-    st.session_state["pending_rating_removal"] = int(movie_id)
+def request_rating_removal(movie_ids):
+    if not isinstance(movie_ids, (list, tuple, set)):
+        movie_ids = [movie_ids]
+    st.session_state["pending_rating_removal"] = [int(movie_id) for movie_id in movie_ids]
+
+
+def select_all_saved_ratings(movie_ids):
+    st.session_state["saved_rating_selection"] = list(movie_ids)
+
+
+def clear_saved_rating_selection():
+    st.session_state["saved_rating_selection"] = []
 
 
 def cancel_rating_removal():
     st.session_state.pop("pending_rating_removal", None)
+    st.session_state["saved_rating_selection"] = []
 
 
-def remove_movie_rating(movie_id):
-    movie_id = int(movie_id)
+def remove_movie_rating(movie_ids):
+    if not isinstance(movie_ids, (list, tuple, set)):
+        movie_ids = [movie_ids]
+    movie_ids = [int(movie_id) for movie_id in movie_ids]
     initialize_history_database()
     with sqlite3.connect(HISTORY_DB) as connection:
-        connection.execute("DELETE FROM movie_history WHERE movie_id = ?", (movie_id,))
+        connection.executemany(
+            "DELETE FROM movie_history WHERE movie_id = ?",
+            ((movie_id,) for movie_id in movie_ids),
+        )
 
-    st.session_state.setdefault("user_ratings", {}).pop(movie_id, None)
+    user_ratings = st.session_state.setdefault("user_ratings", {})
+    for movie_id in movie_ids:
+        user_ratings.pop(movie_id, None)
+        for key in (
+            f"movie_rating_choice_v6_{movie_id}",
+            f"followup_rating_choice_v5_{movie_id}",
+            f"followup_watched_{movie_id}",
+            f"inline_rating_choice_{movie_id}",
+        ):
+            st.session_state.pop(key, None)
+
     st.session_state["movie_selection"] = [
         selected_id
         for selected_id in st.session_state.get("movie_selection", [])
-        if selected_id != movie_id
+        if selected_id not in movie_ids
     ]
-    for key in (
-        f"movie_rating_choice_v6_{movie_id}",
-        f"followup_rating_choice_v5_{movie_id}",
-        f"followup_watched_{movie_id}",
-        f"inline_rating_choice_{movie_id}",
-    ):
-        st.session_state.pop(key, None)
 
-    if st.session_state.get("inline_rating_movie_id") == movie_id:
+    if st.session_state.get("inline_rating_movie_id") in movie_ids:
         st.session_state.pop("inline_rating_movie_id", None)
-    if st.session_state.get("chosen_recommendation_movie_id") == movie_id:
+    if st.session_state.get("chosen_recommendation_movie_id") in movie_ids:
         st.session_state.pop("chosen_recommendation_movie_id", None)
 
     st.session_state.pop("pending_rating_removal", None)
-    st.session_state.pop("rating_to_remove", None)
+    st.session_state["saved_rating_selection"] = []
     st.session_state.pop("recommendation_signature", None)
     st.session_state.pop("recommendation_results", None)
     st.session_state.pop("recommendation_pool", None)
     st.session_state.pop("recommendation_notice", None)
-    st.session_state["feedback_notice"] = (
-        "Removed this film's rating and saved viewing status. "
-        "It can be recommended again."
-    )
+    if len(movie_ids) == 1:
+        st.session_state["feedback_notice"] = (
+            "Removed this film's rating and saved viewing status. "
+            "It can be recommended again."
+        )
+    else:
+        st.session_state["feedback_notice"] = (
+            f"Removed {len(movie_ids)} saved ratings and viewing statuses. "
+            "These films can be recommended again."
+        )
 
 
 def starter_movie_ids(popular_ids, movies):
@@ -681,40 +706,74 @@ def render_saved_ratings(history, movies):
             st.caption("You have no saved ratings to remove.")
             return
 
-        pending_movie_id = st.session_state.get("pending_rating_removal")
-        selected_movie_id = st.selectbox(
-            "Choose a film",
+        pending_movie_ids = st.session_state.get("pending_rating_removal", [])
+        if isinstance(pending_movie_ids, int):
+            pending_movie_ids = [pending_movie_ids]
+            st.session_state["pending_rating_removal"] = pending_movie_ids
+
+        selected_movie_ids = st.multiselect(
+            "Choose saved films",
             options=[movie_id for movie_id, _ in saved_ratings],
             format_func=lambda movie_id: (
                 f"{movie_label(movies[movie_id])} · "
                 f"{format_rating(dict(saved_ratings)[movie_id])}/5"
             ),
-            key="rating_to_remove",
-            disabled=pending_movie_id is not None,
+            key="saved_rating_selection",
+            placeholder="Search and select saved films",
+            disabled=bool(pending_movie_ids),
         )
+        select_col, clear_col = st.columns(2)
+        with select_col:
+            st.button(
+                "Select all",
+                key="select_all_saved_ratings_button",
+                on_click=select_all_saved_ratings,
+                args=([movie_id for movie_id, _ in saved_ratings],),
+                disabled=bool(pending_movie_ids),
+                width="stretch",
+            )
+        with clear_col:
+            st.button(
+                "Clear selection",
+                key="clear_saved_rating_selection_button",
+                on_click=clear_saved_rating_selection,
+                disabled=bool(pending_movie_ids) or not selected_movie_ids,
+                width="stretch",
+            )
         st.button(
-            "Remove saved rating",
+            "Remove selected ratings",
             key="request_rating_removal_button",
             on_click=request_rating_removal,
-            args=(selected_movie_id,),
-            disabled=pending_movie_id is not None,
+            args=(selected_movie_ids,),
+            disabled=bool(pending_movie_ids) or not selected_movie_ids,
+            width="stretch",
         )
 
-        pending_movie_id = st.session_state.get("pending_rating_removal")
-        if pending_movie_id in movies:
-            title = movie_label(movies[pending_movie_id])
-            st.warning(
-                f"Remove your rating and saved viewing status for **{title}**? "
-                "The film may appear in recommendations again."
-            )
+        pending_movie_ids = st.session_state.get("pending_rating_removal", [])
+        if isinstance(pending_movie_ids, int):
+            pending_movie_ids = [pending_movie_ids]
+        pending_movie_ids = [movie_id for movie_id in pending_movie_ids if movie_id in movies]
+        if pending_movie_ids:
+            if len(pending_movie_ids) == 1:
+                title = movie_label(movies[pending_movie_ids[0]])
+                warning = (
+                    f"Remove the saved rating and viewing status for **{title}**? "
+                    "The film may appear in recommendations again."
+                )
+            else:
+                warning = (
+                    f"Remove the saved ratings and viewing statuses for "
+                    f"**{len(pending_movie_ids)} films**? They may appear in recommendations again."
+                )
+            st.warning(warning)
             confirm_col, cancel_col = st.columns(2)
             with confirm_col:
                 st.button(
-                    "Yes, remove it",
+                    "Yes, remove selected",
                     key="confirm_rating_removal_button",
                     type="primary",
                     on_click=remove_movie_rating,
-                    args=(pending_movie_id,),
+                    args=(pending_movie_ids,),
                     width="stretch",
                 )
             with cancel_col:

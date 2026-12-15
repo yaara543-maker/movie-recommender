@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="375" viewBox="0 0 760 375" role="img">
+<title>NDCG@3 difference from Pearson + RMSE</title>
+<rect width="760" height="375" rx="12" fill="#151719"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#f2f2f2">
+<text x="24" y="32" font-size="20" font-weight="bold">NDCG@3 difference from Pearson + RMSE</text>
+<text x="24" y="55" font-size="13" fill="#c1c4c7">Points show paired means. Lines show 95% confidence intervals.</text>
+<line x1="150.0" y1="77" x2="150.0" y2="325" stroke="#414448" stroke-width="1"/>
+<text x="150.0" y="345" text-anchor="middle" font-size="12">-0.06</text>
+<line x1="277.05882352941177" y1="77" x2="277.05882352941177" y2="325" stroke="#414448" stroke-width="1"/>
+<text x="277.05882352941177" y="345" text-anchor="middle" font-size="12">-0.04</text>
+<line x1="404.11764705882354" y1="77" x2="404.11764705882354" y2="325" stroke="#414448" stroke-width="1"/>
+<text x="404.11764705882354" y="345" text-anchor="middle" font-size="12">-0.02</text>
+<line x1="531.1764705882354" y1="77" x2="531.1764705882354" y2="325" stroke="#eeeeee" stroke-width="2"/>
+<text x="531.1764705882354" y="345" text-anchor="middle" font-size="12">0.00</text>
+<line x1="658.2352941176471" y1="77" x2="658.2352941176471" y2="325" stroke="#414448" stroke-width="1"/>
+<text x="658.2352941176471" y="345" text-anchor="middle" font-size="12">0.02</text>
+<text x="24" y="105" font-size="14">1000 / 42</text>
+<line x1="522.9430588235294" x2="650.1861176470588" y1="100" y2="100" stroke="#ef741d" stroke-width="3"/>
+<circle cx="585.6275294117647" cy="100" r="5" fill="#ef741d"/>
+<line x1="175.20211764705883" x2="308.4487058823529" y1="118" y2="118" stroke="#8c929a" stroke-width="3"/>
+<circle cx="244.09341176470588" cy="118" r="5" fill="#8c929a"/>
+<text x="24" y="164" font-size="14">5000 / 101</text>
+<line x1="562.4138823529413" x2="620.5305882352941" y1="159" y2="159" stroke="#ef741d" stroke-width="3"/>
+<circle cx="592.4251764705882" cy="159" r="5" fill="#ef741d"/>
+<line x1="247.95599999999996" x2="302.14023529411764" y1="177" y2="177" stroke="#8c929a" stroke-width="3"/>
+<circle cx="275.09576470588235" cy="177" r="5" fill="#8c929a"/>
+<text x="24" y="223" font-size="14">5000 / 202</text>
+<line x1="566.4480000000001" x2="625.3143529411765" y1="218" y2="218" stroke="#ef741d" stroke-width="3"/>
+<circle cx="596.5228235294119" cy="218" r="5" fill="#ef741d"/>
+<line x1="236.6287058823529" x2="292.6171764705882" y1="236" y2="236" stroke="#8c929a" stroke-width="3"/>
+<circle cx="264.0225882352941" cy="236" r="5" fill="#8c929a"/>
+<text x="24" y="282" font-size="14">5000 / 303</text>
+<line x1="548.1007058823529" x2="604.8515294117647" y1="277" y2="277" stroke="#ef741d" stroke-width="3"/>
+<circle cx="575.7995294117648" cy="277" r="5" fill="#ef741d"/>
+<line x1="226.66729411764703" x2="284.9428235294117" y1="295" y2="295" stroke="#8c929a" stroke-width="3"/>
+<circle cx="256.39270588235297" cy="295" r="5" fill="#8c929a"/>
+<circle cx="180" cy="362" r="5" fill="#ef741d"/><text x="190" y="367" font-size="12">Raw cosine</text>
+<circle cx="315" cy="362" r="5" fill="#8c929a"/><text x="325" y="367" font-size="12">MSD</text>
+</g>
+</svg>

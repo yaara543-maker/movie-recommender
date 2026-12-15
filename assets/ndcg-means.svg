@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="380" viewBox="0 0 760 380" role="img">
+<title>Mean NDCG@3</title>
+<rect width="760" height="380" rx="12" fill="#151719"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#f2f2f2">
+<text x="24" y="32" font-size="20" font-weight="bold">Mean NDCG@3</text>
+<rect x="24" y="49" width="12" height="12" rx="2" fill="#6c9bd2"/>
+<text x="43" y="60" font-size="13">Pearson + RMSE</text>
+<rect x="254" y="49" width="12" height="12" rx="2" fill="#ef741d"/>
+<text x="273" y="60" font-size="13">Raw cosine</text>
+<rect x="484" y="49" width="12" height="12" rx="2" fill="#8c929a"/>
+<text x="503" y="60" font-size="13">MSD</text>
+<text x="24" y="102" font-size="14">1000 / 42</text>
+<rect x="145" y="82" width="384.11" height="13" rx="3" fill="#6c9bd2"/>
+<text x="536.11" y="93" font-size="12">0.0685</text>
+<rect x="145" y="99" width="432.20" height="13" rx="3" fill="#ef741d"/>
+<text x="584.20" y="110" font-size="12">0.0770</text>
+<rect x="145" y="116" width="130.55" height="13" rx="3" fill="#8c929a"/>
+<text x="282.55" y="127" font-size="12">0.0233</text>
+<text x="24" y="175" font-size="14">5000 / 101</text>
+<rect x="145" y="155" width="350.11" height="13" rx="3" fill="#6c9bd2"/>
+<text x="502.11" y="166" font-size="12">0.0624</text>
+<rect x="145" y="172" width="404.21" height="13" rx="3" fill="#ef741d"/>
+<text x="556.21" y="183" font-size="12">0.0720</text>
+<rect x="145" y="189" width="123.93" height="13" rx="3" fill="#8c929a"/>
+<text x="275.93" y="200" font-size="12">0.0221</text>
+<text x="24" y="248" font-size="14">5000 / 202</text>
+<rect x="145" y="228" width="373.63" height="13" rx="3" fill="#6c9bd2"/>
+<text x="525.63" y="239" font-size="12">0.0666</text>
+<rect x="145" y="245" width="431.34" height="13" rx="3" fill="#ef741d"/>
+<text x="583.34" y="256" font-size="12">0.0769</text>
+<rect x="145" y="262" width="137.66" height="13" rx="3" fill="#8c929a"/>
+<text x="289.66" y="273" font-size="12">0.0245</text>
+<text x="24" y="321" font-size="14">5000 / 303</text>
+<rect x="145" y="301" width="374.62" height="13" rx="3" fill="#6c9bd2"/>
+<text x="526.62" y="312" font-size="12">0.0668</text>
+<rect x="145" y="318" width="414.04" height="13" rx="3" fill="#ef741d"/>
+<text x="566.04" y="329" font-size="12">0.0738</text>
+<rect x="145" y="335" width="131.92" height="13" rx="3" fill="#8c929a"/>
+<text x="283.92" y="346" font-size="12">0.0235</text>
+</g>
+</svg>
