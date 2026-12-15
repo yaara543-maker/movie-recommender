@@ -882,6 +882,7 @@ def render_app():
         "Search by film title or release year",
         placeholder="Type a title or a year, such as The Matrix or 2023",
         key="film_search",
+        live=True,
     )
     query = search_query.casefold().strip()
     if query:
