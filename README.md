@@ -1,4 +1,6 @@
-![MOVIEMATCH](assets/moviematch-logo.svg)
+<p align="center">
+  <img src="assets/moviematch-logo.svg" alt="MOVIEMATCH">
+</p>
 ## מחקר השוואתי של מדדי דמיון בהמלצות סרטים
 
 **קורס:** נושאים ביישומים של מדעי המחשב, מיני פרויקטים
