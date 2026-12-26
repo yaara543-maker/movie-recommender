@@ -201,3 +201,16 @@ python -m streamlit run app.py
 
 הפקודה מפעילה את האפליקציה המקומית. פתחו בדפדפן את כתובת Local URL שמופיעה בטרמינל. השאירו את הטרמינל פתוח בזמן השימוש. לחיצה על Ctrl+C בטרמינל עוצרת את האפליקציה.
 בפתיחה הבאה הפעילו את הסביבה באמצעות פקודת ההפעלה של .venv והפעילו שוב את פקודת Streamlit. אין צורך להוריד שוב את המאגר.
+
+### הרצת הניסוי
+
+לאחר הכנת הנתונים אפשר לשחזר את הריצות שבדוח:
+
+```powershell
+python evaluate_similarity.py --users 1000 --seed 42 --output-dir results_check/run_1000_seed42
+python evaluate_similarity.py --users 5000 --seed 101 --output-dir results_check/run_5000_seed101
+python evaluate_similarity.py --users 5000 --seed 202 --output-dir results_check/run_5000_seed202
+python evaluate_similarity.py --users 5000 --seed 303 --output-dir results_check/run_5000_seed303
+```
+
+כל פקודה מריצה ניסוי אחד ושומרת את תוצאותיו בתיקייה נפרדת, בלי לשנות את התוצאות שבתיקיית results. הריצות עשויות להימשך זמן רב, בעיקר אלה של 5,000 המשתמשים.
